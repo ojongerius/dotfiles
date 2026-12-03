@@ -18,12 +18,12 @@ if [[ -z $dir_name ]]; then
     return 1
 fi
 
-if [[ -d $dir_name ]]; then
-    echo "Error: directory '$dir_name' already exists"
+if [[ -e $dir_name ]]; then
+    echo "Error: '$dir_name' already exists"
     return 1
 fi
 
-mkdir -p "$dir_name"
+mkdir -p "$dir_name" || return 1
 echo "Cloning $repo_url into $dir_name/.bare ..."
 if ! git clone --bare "$repo_url" "$dir_name/.bare"; then
     rm -rf "$dir_name"

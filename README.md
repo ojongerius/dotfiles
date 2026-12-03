@@ -32,7 +32,7 @@ Each flag can be run independently or combined. Add `--dry-run` to preview chang
 --ghostty     Link Ghostty config to ~/.config/ghostty/
 --brew        Install Xcode, Homebrew, and packages from Brewfile
 --osx         Run macOS system tweaks (osx/osx.sh)
---zsh         Set up zsh as login shell with Starship prompt
+--zsh         Link Starship config, set zsh as login shell (zsh dotfiles come from --dotfiles)
 --claude      Link Claude Code skills to ~/.claude/skills/
 --dry-run     Preview what would be done without making changes
 --help        Show help message

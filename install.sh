@@ -44,7 +44,7 @@ Options:
   --ghostty     Link Ghostty config to ~/.config/ghostty/
   --brew        Install Xcode, Homebrew, and packages from Brewfile
   --osx         Run macOS system tweaks (osx/osx.sh)
-  --zsh         Set up zsh as login shell with Starship prompt
+  --zsh         Link Starship config, set zsh as login shell (zsh dotfiles come from --dotfiles)
   --claude      Link Claude Code skills to ~/.claude/skills/
   --dry-run     Preview what would be done without making changes
   --help        Show this help message
@@ -101,7 +101,7 @@ do_osx() {
 do_zsh() {
     echo "Working on zsh shell setup.."
     # .zshrc, .zprofile and .zsh_plugins.txt are linked by --dotfiles
-    mkdir -p "$HOME/.config"
+    $DRY_RUN || mkdir -p "$HOME/.config"
     _symlink "$(realpath "$REPO_DIR/starship/starship.toml")" "$HOME/.config/starship.toml"
 
     # Clean up links left over from the old Fish setup

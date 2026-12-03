@@ -145,11 +145,16 @@ setup() {
     REPO_DIR="$repo"
     DRY_RUN=true
 
+    mkdir -p "$fake_home/.config/fish" "$repo/fish"
+    ln -s "$repo/fish/config.fish" "$fake_home/.config/fish/config.fish"
+
     run do_zsh
 
     [ "$status" -eq 0 ]
+    [[ "$output" == *"DRY-RUN"* ]]
     [ ! -e "$fake_home/.config/starship.toml" ]
     [ ! -e "$fake_home/.extra.zsh" ]
+    [ -L "$fake_home/.config/fish/config.fish" ]
 }
 
 @test "backup via _symlink renames file with .orig timestamp suffix" {

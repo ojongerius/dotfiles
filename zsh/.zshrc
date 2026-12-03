@@ -1,6 +1,17 @@
 # Directory of this file in the dotfiles repo (resolves the ~/.zshrc symlink)
 ZSH_DOTFILES="${${(%):-%x}:A:h}"
 
+# Keep PATH/fpath free of duplicates (e.g. nested login shells in tmux)
+typeset -U path fpath
+
+# Homebrew env normally comes from .zprofile; set it up for non-login shells too
+if [[ -z $HOMEBREW_PREFIX ]]; then
+    for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        [[ -x $_brew ]] && { eval "$($_brew shellenv)"; break; }
+    done
+    unset _brew
+fi
+
 # Don't copy extended attributes into tarballs
 export COPYFILE_DISABLE=1
 
@@ -14,8 +25,10 @@ setopt HIST_IGNORE_SPACE      # Prefix command with space to keep it out of hist
 
 # --- Plugins (antidote) ---
 # Load before compinit so plugin completions (zsh-completions) are on fpath
-source "$HOMEBREW_PREFIX/opt/antidote/share/antidote/antidote.zsh"
-antidote load  # reads ~/.zsh_plugins.txt, caches to ~/.zsh_plugins.zsh
+if [[ -r $HOMEBREW_PREFIX/opt/antidote/share/antidote/antidote.zsh ]]; then
+    source "$HOMEBREW_PREFIX/opt/antidote/share/antidote/antidote.zsh"
+    antidote load  # reads ~/.zsh_plugins.txt, caches to ~/.zsh_plugins.zsh
+fi
 
 # --- Functions ---
 fpath=("$ZSH_DOTFILES/functions" $fpath)
@@ -28,6 +41,7 @@ autoload -Uz compinit
     setopt local_options extended_glob
     if [[ ! -e ~/.zcompdump || -n ~/.zcompdump(#qN.mh+24) ]]; then
         compinit
+        touch ~/.zcompdump  # compinit only rewrites the dump when fpath changed
     else
         compinit -C
     fi
@@ -50,4 +64,4 @@ command -v fortune >/dev/null && fortune
 [[ -f ~/.extra.zsh ]] && source ~/.extra.zsh
 
 # --- Starship prompt (keep at the bottom) ---
-eval "$(starship init zsh)"
+command -v starship >/dev/null && eval "$(starship init zsh)"
