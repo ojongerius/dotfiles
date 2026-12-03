@@ -90,31 +90,71 @@ setup() {
 
 # --- backup test (ported from TestBackup) ---
 
-# --- do_fish tests ---
+# --- do_zsh tests ---
 
-@test "do_fish symlinks fish config, functions, and starship config" {
+@test "do_zsh links starship config and creates ~/.extra.zsh" {
     local fake_home="$TEST_DIR/home"
-    mkdir -p "$fake_home/.config"
+    mkdir -p "$fake_home"
 
     local repo="$TEST_DIR/repo"
-    mkdir -p "$repo/fish/functions" "$repo/starship"
-    echo "fish cfg" > "$repo/fish/config.fish"
+    mkdir -p "$repo/starship"
     echo "starship cfg" > "$repo/starship/starship.toml"
-    echo "function test; end" > "$repo/fish/functions/test.fish"
 
     HOME="$fake_home"
     REPO_DIR="$repo"
-    # Stub out chsh/sudo/grep to avoid system changes in tests
+    # Stub out chsh to avoid system changes in tests
     chsh() { :; }
-    sudo() { :; }
-    export -f chsh sudo
+    export -f chsh
 
-    do_fish
+    do_zsh
 
-    [ -L "$fake_home/.config/fish/config.fish" ]
-    [ -L "$fake_home/.config/fish/functions" ]
     [ -L "$fake_home/.config/starship.toml" ]
-    [ -f "$fake_home/.extra.fish" ]
+    [ -f "$fake_home/.extra.zsh" ]
+}
+
+@test "do_zsh removes stale fish links into the repo only" {
+    local fake_home="$TEST_DIR/home"
+    mkdir -p "$fake_home/.config/fish"
+
+    local repo="$TEST_DIR/repo"
+    mkdir -p "$repo/starship" "$repo/fish"
+    echo "starship cfg" > "$repo/starship/starship.toml"
+    ln -s "$repo/fish/config.fish" "$fake_home/.config/fish/config.fish"
+    ln -s "/elsewhere/functions" "$fake_home/.config/fish/functions"
+
+    HOME="$fake_home"
+    REPO_DIR="$repo"
+    chsh() { :; }
+    export -f chsh
+
+    do_zsh
+
+    [ ! -L "$fake_home/.config/fish/config.fish" ]
+    [ -L "$fake_home/.config/fish/functions" ]
+}
+
+@test "do_zsh dry-run makes no changes" {
+    local fake_home="$TEST_DIR/home"
+    mkdir -p "$fake_home"
+
+    local repo="$TEST_DIR/repo"
+    mkdir -p "$repo/starship"
+    echo "starship cfg" > "$repo/starship/starship.toml"
+
+    HOME="$fake_home"
+    REPO_DIR="$repo"
+    DRY_RUN=true
+
+    mkdir -p "$fake_home/.config/fish" "$repo/fish"
+    ln -s "$repo/fish/config.fish" "$fake_home/.config/fish/config.fish"
+
+    run do_zsh
+
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"DRY-RUN"* ]]
+    [ ! -e "$fake_home/.config/starship.toml" ]
+    [ ! -e "$fake_home/.extra.zsh" ]
+    [ -L "$fake_home/.config/fish/config.fish" ]
 }
 
 @test "backup via _symlink renames file with .orig timestamp suffix" {

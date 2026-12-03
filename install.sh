@@ -44,7 +44,7 @@ Options:
   --ghostty     Link Ghostty config to ~/.config/ghostty/
   --brew        Install Xcode, Homebrew, and packages from Brewfile
   --osx         Run macOS system tweaks (osx/osx.sh)
-  --fish        Set up Fish shell with Starship prompt
+  --zsh         Link Starship config, set zsh as login shell (zsh dotfiles come from --dotfiles)
   --claude      Link Claude Code skills to ~/.claude/skills/
   --dry-run     Preview what would be done without making changes
   --help        Show this help message
@@ -98,23 +98,32 @@ do_osx() {
     bash "$REPO_DIR/osx/osx.sh"
 }
 
-do_fish() {
-    echo "Working on Fish shell setup.."
-    mkdir -p "$HOME/.config/fish"
-    _symlink "$(realpath "$REPO_DIR/fish/config.fish")" "$HOME/.config/fish/config.fish"
-    _symlink "$(realpath "$REPO_DIR/fish/functions")" "$HOME/.config/fish/functions"
+do_zsh() {
+    echo "Working on zsh shell setup.."
+    # .zshrc, .zprofile and .zsh_plugins.txt are linked by --dotfiles
+    $DRY_RUN || mkdir -p "$HOME/.config"
     _symlink "$(realpath "$REPO_DIR/starship/starship.toml")" "$HOME/.config/starship.toml"
-    touch "$HOME/.extra.fish"
 
-    local fish_path
-    fish_path="$(command -v fish || true)"
-    if [ -n "$fish_path" ]; then
-        if ! grep -qx "$fish_path" /etc/shells; then
-            echo "$fish_path" | sudo tee -a /etc/shells
+    # Clean up links left over from the old Fish setup
+    local link
+    for link in "$HOME/.config/fish/config.fish" "$HOME/.config/fish/functions"; do
+        if [ -L "$link" ] && [[ "$(readlink "$link")" == "$REPO_DIR"/* ]]; then
+            if $DRY_RUN; then
+                echo "DRY-RUN: Would remove stale Fish link $link"
+            else
+                rm "$link"
+                echo "INFO: Removed stale Fish link $link"
+            fi
         fi
-        if [ "$SHELL" != "$fish_path" ]; then
-            chsh -s "$fish_path"
-        fi
+    done
+
+    if $DRY_RUN; then
+        echo "DRY-RUN: Would create ~/.extra.zsh and set login shell to /bin/zsh"
+        return
+    fi
+    touch "$HOME/.extra.zsh"
+    if [ "$SHELL" != "/bin/zsh" ]; then
+        chsh -s /bin/zsh
     fi
 }
 
@@ -145,7 +154,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
             --ghostty)   do_ghostty ;;
             --brew)      do_brew ;;
             --osx)       do_osx ;;
-            --fish)      do_fish ;;
+            --zsh)       do_zsh ;;
             --claude)    do_claude ;;
             --help)      usage ;;
             *)           echo "Unknown option: $arg"; usage; exit 1 ;;
