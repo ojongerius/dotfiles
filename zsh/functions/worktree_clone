@@ -1,0 +1,51 @@
+# Clone a repo as a bare worktree setup
+# Usage: worktree_clone <repo-url> [directory]
+if (( $# < 1 )); then
+    echo "Usage: worktree_clone <repo-url> [directory]"
+    return 1
+fi
+
+local repo_url=$1
+local dir_name=$2
+if [[ -z $dir_name ]]; then
+    # Derive project name from URL: strip trailing / and .git, keep last path part
+    local name=${${${repo_url%/}%/.git}%.git}
+    dir_name=${name##*[:/]}
+fi
+
+if [[ -z $dir_name ]]; then
+    echo "Error: could not derive a directory name from '$repo_url'"
+    return 1
+fi
+
+if [[ -d $dir_name ]]; then
+    echo "Error: directory '$dir_name' already exists"
+    return 1
+fi
+
+mkdir -p "$dir_name"
+echo "Cloning $repo_url into $dir_name/.bare ..."
+if ! git clone --bare "$repo_url" "$dir_name/.bare"; then
+    rm -rf "$dir_name"
+    return 1
+fi
+
+# Point .git to the bare repo
+echo "gitdir: ./.bare" > "$dir_name/.git"
+
+# Configure remote fetch so all branches are visible
+git -C "$dir_name/.bare" config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
+git -C "$dir_name/.bare" fetch origin
+
+# Detect the default branch from the remote
+local default_branch
+default_branch=$(git -C "$dir_name/.bare" remote show origin 2>/dev/null | sed -n 's/.*HEAD branch: //p')
+if [[ -z $default_branch ]]; then
+    default_branch=main
+    echo "Warning: could not detect default branch, falling back to 'main'"
+fi
+
+# Create the worktree for the default branch
+git -C "$dir_name" worktree add "$default_branch" "$default_branch"
+
+echo "Done! cd $dir_name/$default_branch to get started."

@@ -1,0 +1,8 @@
+# Extra tab-completion definitions
+zsh-users/zsh-completions kind:fpath path:src
+
+# Fish-like ghost text autocomplete
+zsh-users/zsh-autosuggestions
+
+# Fish-like command syntax highlighting (keep this last)
+zdharma-continuum/fast-syntax-highlighting

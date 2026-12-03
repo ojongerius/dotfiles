@@ -1,12 +1,12 @@
 # Otto's dotfiles
 
-Personal macOS dotfiles managing configs for Fish, Starship, Git, Tmux, Ghostty, and more.
+Personal macOS dotfiles managing configs for zsh (antidote + Starship), Git, Tmux, Ghostty, and more.
 
 ## What's included
 
 | Tool | Config | Purpose |
 |------|--------|---------|
-| [Fish](https://fishshell.com/) | `fish/config.fish` | Shell |
+| zsh + [antidote](https://antidote.sh/) | `zsh/.zshrc`, `zsh/.zsh_plugins.txt` | Shell and plugins |
 | [Starship](https://starship.rs/) | `starship/starship.toml` | Prompt with Nerd Font icons |
 | [Ghostty](https://ghostty.org/) | `ghostty/config` | Terminal |
 | Git | `git/.gitconfig` | 50+ aliases and GitHub shortcuts |
@@ -20,7 +20,7 @@ Personal macOS dotfiles managing configs for Fish, Starship, Git, Tmux, Ghostty,
 ```bash
 git clone https://github.com/ojongerius/dotfiles.git
 cd dotfiles
-./install.sh --dotfiles --fish --ghostty --brew --osx --claude
+./install.sh --dotfiles --zsh --ghostty --brew --osx --claude
 ```
 
 ## Install options
@@ -32,7 +32,7 @@ Each flag can be run independently or combined. Add `--dry-run` to preview chang
 --ghostty     Link Ghostty config to ~/.config/ghostty/
 --brew        Install Xcode, Homebrew, and packages from Brewfile
 --osx         Run macOS system tweaks (osx/osx.sh)
---fish        Set up Fish shell with Starship prompt
+--zsh         Set up zsh as login shell with Starship prompt
 --claude      Link Claude Code skills to ~/.claude/skills/
 --dry-run     Preview what would be done without making changes
 --help        Show help message
@@ -51,12 +51,14 @@ Installed via Brewfile — use these instead of the defaults:
 | `rg` | `grep` |
 | `fd` | `find` |
 | `delta` | `diff` (auto-used as git pager) |
+| `z` (zoxide) | `cd` |
+| `fzf` (Ctrl+R) | history search |
 
 ## Customization
 
 These files are sourced/included automatically but kept out of version control:
 
-- **`~/.extra.fish`** — private or machine-specific Fish config (sourced by `config.fish`)
+- **`~/.extra.zsh`** — private or machine-specific zsh config (sourced by `.zshrc`)
 - **`~/gitconfig/config`** — local Git overrides (included by `.gitconfig`)
 - **`~/.tmux.conf.user`** — local Tmux overrides (sourced by `.tmux.conf`)
 
